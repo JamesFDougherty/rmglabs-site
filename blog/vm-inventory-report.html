@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a VM Inventory Report You Can Trust with PowerCLI | RMGLabs</title>
+<meta name="description" content="A read-only PowerCLI script lists every virtual machine with its cluster, host, size, operating system and IP address, on screen or as a CSV file.">
+<link rel="canonical" href="https://rmglabs.net/blog/vm-inventory-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Build a VM Inventory Report You Can Trust with PowerCLI">
+<meta property="og:description" content="Replace the stale spreadsheet with a fresh, read-only VM inventory report from PowerCLI.">
+<meta property="og:url" content="https://rmglabs.net/blog/vm-inventory-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Build a VM Inventory Report You Can Trust with PowerCLI","datePublished":"2026-12-02","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/vm-inventory-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; Reporting</div>
+    <h1>Build a VM Inventory Report You Can Trust with PowerCLI</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 2, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Most teams have a VM spreadsheet somewhere. It was accurate on the day someone made it, and it has been drifting ever since. Machines get built, resized, moved and retired, and nobody remembers to update the file. Since vCenter already knows most of what that spreadsheet is trying to record, it makes more sense to ask vCenter for a fresh copy whenever you need one.</p>
+
+      <h2>What the Report Includes</h2>
+      <p>The script below produces one row per virtual machine with the details people ask about most:</p>
+      <ul>
+        <li>Name, power state, cluster and ESXi host.</li>
+        <li>CPU count, memory, provisioned disk space and used disk space.</li>
+        <li>Virtual hardware version.</li>
+        <li>Guest operating system and IP addresses.</li>
+        <li>The VM&rsquo;s notes field.</li>
+      </ul>
+      <p>It builds a small host-to-cluster lookup once, then walks the VM list. VMs on a host outside any cluster have a blank cluster column. Templates are not included, because <code>Get-VM</code> returns virtual machines and templates have their own cmdlet, <code>Get-Template</code>.</p>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account that can view the inventory. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-VMInventoryReport.ps1</code> and give it your vCenter address. It only reads.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Builds an inventory report of the virtual machines in vCenter.
+.DESCRIPTION
+Lists each virtual machine with its power state, cluster, host, CPU count,
+memory, disk space, virtual hardware version, guest operating system and
+IP addresses. Shows a summary on screen and optionally exports the full
+list to CSV. Templates are not included. Read-only: nothing is changed.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-12-02
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Text and tables on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the full report.
+.EXAMPLE
+.\Get-VMInventoryReport.ps1 -Server vcenter.example.local -CsvPath .\vm-inventory.csv
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    # Lookup table: host ID -&gt; cluster name
+    $clusterOfHost = @{}
+    foreach ($cluster in Get-Cluster -ErrorAction Stop) {
+        foreach ($esx in Get-VMHost -Location $cluster -ErrorAction Stop) {
+            $clusterOfHost[$esx.Id] = $cluster.Name
+        }
+    }
+
+    $report = @(Get-VM -ErrorAction Stop | ForEach-Object {
+        # Prefer the OS reported by VMware Tools, else the configured one
+        $os = $_.Guest.OSFullName
+        $source = 'VMware Tools'
+        if (-not $os) {
+            $os = $_.ExtensionData.Config.GuestFullName
+            $source = 'VM settings'
+        }
+
+        [pscustomobject]@{
+            VM            = $_.Name
+            PowerState    = $_.PowerState
+            Cluster       = $clusterOfHost[$_.VMHost.Id]
+            VMHost        = $_.VMHost.Name
+            CPU           = $_.NumCpu
+            MemoryGB      = [math]::Round($_.MemoryGB, 1)
+            ProvisionedGB = [math]::Round($_.ProvisionedSpaceGB, 1)
+            UsedGB        = [math]::Round($_.UsedSpaceGB, 1)
+            Hardware      = $_.HardwareVersion
+            GuestOS       = $os
+            OSSource      = $source
+            IPAddress     = $_.Guest.IPAddress -join ', '
+            Notes         = $_.Notes
+        }
+    } | Sort-Object Cluster, VM)
+
+    Write-Host "Virtual machines: $($report.Count)"
+
+    $report | Group-Object PowerState |
+        Format-Table Name, Count -AutoSize | Out-Host
+
+    $report |
+        Format-Table VM, PowerState, Cluster, CPU, MemoryGB, GuestOS -AutoSize |
+        Out-Host
+
+    if ($CsvPath) {
+        $report | Export-Csv -Path $CsvPath -NoTypeInformation
+        Write-Host "Saved: $CsvPath"
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results Carefully</h2>
+      <p>An inventory is only useful if you know what each column can and cannot tell you.</p>
+      <ul>
+        <li><strong>Guest OS:</strong> VMware Tools reports what is running inside the guest. When that is not available, such as on many powered-off machines, the script falls back to the operating system chosen in the VM settings. That choice may be out of date, so the OSSource column shows which one you are looking at.</li>
+        <li><strong>IP address:</strong> This also comes from the guest, so a blank does not prove a machine has no address.</li>
+        <li><strong>Disk space:</strong> Provisioned and used space answer different questions, especially with thin disks. Do not treat either one as the exact amount you would free by deleting a VM.</li>
+        <li><strong>Powered off:</strong> A powered-off VM is not necessarily abandoned. Check with its owner first.</li>
+      </ul>
+
+      <h2>Putting the CSV to Work</h2>
+      <p>Open the CSV in a spreadsheet, turn on filtering and start with a specific question. Which machines run an operating system that is nearing end of support? Which have far more memory than their job suggests? Which have empty notes? A short filtered list is much easier to act on than the whole file. For sizing decisions, look at performance over time as well, since configured size says nothing about how busy a VM is.</p>
+      <p>Add the date to the file name and keep a few older copies. Comparing two reports shows what appeared, disappeared or grew between them. Treat these files as sensitive, because a list of server names, operating systems and addresses is useful to the wrong person too. Store it where only the people who need it can read it.</p>
+
+      <h2>Make It a Habit</h2>
+      <p>Run the report on a regular day, or before a budget discussion, an audit or a migration plan. When someone finds a column missing, add it to the script so it is there next time. Keep the script somewhere shared, such as version control, so teammates run the same version and can see what changed and why. To go further, pair it with the <a href="missing-vm-tags-report.html">missing tags report</a> to find machines without an owner, the <a href="datastore-capacity-report.html">datastore capacity report</a> to see where space is tight, and the <a href="get-vm-vs-get-view.html">Get-VM versus Get-View comparison</a> if the report feels slow on a very large inventory.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
