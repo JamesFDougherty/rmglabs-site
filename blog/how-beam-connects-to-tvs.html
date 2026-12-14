@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Remote, Four TV Brands: How Beam Connects | RMGLabs</title>
+<meta name="description" content="Why a phone remote needs a different handshake for Roku, Samsung, Google TV and Fire TV, and what that means for setting up the Beam prototype.">
+<link rel="canonical" href="https://rmglabs.net/blog/how-beam-connects-to-tvs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One Remote, Four TV Brands: How Beam Connects">
+<meta property="og:description" content="Why a phone remote needs a different handshake for Roku, Samsung, Google TV and Fire TV, and what that means for setting up the Beam prototype.">
+<meta property="og:url" content="https://rmglabs.net/blog/how-beam-connects-to-tvs.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"One Remote, Four TV Brands: How Beam Connects","datePublished":"2026-12-08","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/how-beam-connects-to-tvs.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>One Remote, Four TV Brands: How Beam Connects</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 8, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>A TV remote app looks like one of the simplest things you could build: some arrows, a volume control and a power button. The buttons really are the easy part. The work is in getting a phone and a television to trust each other, and the brands do not all do that the same way. <a href="../projects/beam.html">Beam</a> is our early prototype of one phone remote for the whole house. It is still being tested on more TV models and is not in the app stores yet. Here is what it has to do behind the buttons.</p>
+
+      <h2>Step One: Be on the Same Network</h2>
+      <p>Beam controls TVs over your home Wi-Fi, not by pointing infrared at them. That means you do not need line of sight, but the phone and the TV do need to be able to see each other. Guest networks and some mesh Wi-Fi setups keep devices apart, which can make a perfectly good TV look invisible. Beam can scan for sets, and if a scan comes up empty you can type the TV&rsquo;s IP address instead.</p>
+
+      <h2>Roku: Straight From the Phone</h2>
+      <p>Roku is the most direct of the four. The phone talks to the Roku across the local network with no helper in between. The Roku does have to allow outside control, so if it shows up but ignores button presses, look under Settings, System, Advanced system settings. The option names there can differ between software versions, and <a href="https://support.roku.com/en-gb/article/can-my-roku-streaming-device-be-controlled-using-an-app">Roku&rsquo;s help page</a> explains the choices.</p>
+
+      <h2>The Other Three Use a Bridge</h2>
+      <p>For Samsung, Google TV and Fire TV, the current prototype relies on the <strong>Beam bridge</strong>: a small program that runs on a PC at home. The phone sends a button press to the bridge, and the bridge passes it to the TV in the form that brand expects.</p>
+      <p>The upside is that the awkward, brand-specific work lives in one place. The downside is obvious: if that PC is off or asleep, those TVs will not respond. For a prototype that is a fair trade. In a finished product, it is the kind of thing most households would rather not have to think about.</p>
+
+      <h2>Pairing: Prove You Are in the Room</h2>
+      <p>A TV should not obey any device that happens to join the Wi-Fi, so these three ask for permission first:</p>
+      <ul>
+        <li><strong>Samsung:</strong> the first time, the TV asks whether to allow the new device. You choose Allow with the TV&rsquo;s own remote.</li>
+        <li><strong>Google TV:</strong> the TV shows a six-character code, and you type it into Beam.</li>
+        <li><strong>Fire TV:</strong> you first turn on ADB Debugging in the Fire TV&rsquo;s developer options, then choose Allow on the screen.</li>
+      </ul>
+      <p>So keep the original remote nearby for setup. That sounds funny for an app meant to replace it, but it is only needed for the introductions.</p>
+
+      <h2>A Word About Fire TV</h2>
+      <p>ADB Debugging is a developer feature that lets a computer send commands to the device. Only turn it on when the Fire TV is on a home network you trust, choose Allow only for your own computer, and switch it off if you stop using it. Also check which model you have. This approach is meant for Fire TVs running the Android-based Fire OS. Some newer models run Amazon&rsquo;s Vega OS, which handles <a href="https://www.developer.amazon.com/docs/vega/0.22/developer-mode">developer access</a> differently, so do not expect these steps to work on them.</p>
+
+      <h2>When a TV Will Not Answer</h2>
+      <ol>
+        <li>Is the TV awake, not just plugged in? Some sets will not respond from standby.</li>
+        <li>Are the phone, the TV and the bridge PC on the same network?</li>
+        <li>For Samsung, Google TV and Fire TV, is the bridge still running and allowed through the PC&rsquo;s firewall on private networks?</li>
+        <li>Was the permission prompt missed or declined? Remove the TV in Beam and add it again.</li>
+      </ol>
+
+      <h2>The Lesson for Any App</h2>
+      <p>Apps that talk to hardware, whether it is a TV, a receipt printer or a door lock, can spend much of their effort on setup and on explaining what went wrong. Device makers can also change their settings and rules, so check those early, test on the actual devices your users own, and write the error messages as carefully as the main screen.</p>
+      <p>You can see the layout in the browser demo on the <a href="../projects/beam.html">Beam project page</a>. It uses sample TVs and does not connect to anything real. For an earlier introduction to Beam, read <a href="fun-projects-beam-pool.html">Beam and a Pool Chemical App</a>.</p>
+
+      <div class="post-cta">
+        <h3>Need an app that talks to real devices?</h3>
+        <p>Tell me what you want it to control and who will be using it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
