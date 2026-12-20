@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Designing a Phone Remote for a Dark Living Room | RMGLabs</title>
+<meta name="description" content="What makes a phone remote easy to use from the couch, and the design questions behind the Beam prototype: big targets, one-tap inputs and clear TV status.">
+<link rel="canonical" href="https://rmglabs.net/blog/beam-remote-design.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Designing a Phone Remote for a Dark Living Room">
+<meta property="og:description" content="What makes a phone remote easy to use from the couch, and the design questions behind the Beam prototype: big targets, one-tap inputs and clear TV status.">
+<meta property="og:url" content="https://rmglabs.net/blog/beam-remote-design.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Designing a Phone Remote for a Dark Living Room","datePublished":"2026-12-14","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/beam-remote-design.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>Designing a Phone Remote for a Dark Living Room</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 14, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>A good remote is one you can use without looking at it. That is a surprisingly high bar for an app on a glass screen, where nothing clicks under your thumb. <a href="../projects/beam.html">Beam</a> is our early prototype of one phone remote for the whole house, and it is still being tested on more TV models and is not in the app stores yet. This post is about the design questions behind a remote app, rather than the wiring (for that, see <a href="how-beam-connects-to-tvs.html">One Remote, Four TV Brands</a>).</p>
+
+      <h2>The Setting Is a Dim Room</h2>
+      <p>Remotes get used on couches, in the evening, with the lights low and half the attention on the screen. That shapes everything:</p>
+      <ul>
+        <li><strong>Calm, low-glare colors</strong> are kinder than a bright white screen that lights up the room every time the phone wakes.</li>
+        <li><strong>Big, well-spaced buttons</strong> reduce the odds of hitting volume when you meant to hit back.</li>
+        <li><strong>Familiar positions</strong> matter. The directional pad, the play controls and the volume buttons should sit where a person expects them to be.</li>
+      </ul>
+
+      <h2>Put the Common Jobs First</h2>
+      <p>Most remote use is a handful of actions: move around a menu, pause, change the volume and switch inputs. Beam&rsquo;s prototype puts those on the main screen: a directional pad, playback, volume, channels and one-tap input switching between TV and HDMI 1 to 4. Anything used less often belongs somewhere else, such as a settings screen or behind a second tap, so it never gets in the way of the everyday buttons. It also helps to remember that people hold a phone one-handed on a couch, so the buttons that matter most should sit within easy reach of a thumb. The test is simple: if a guest picks up the phone, could they pause the show without asking where the button is?</p>
+
+      <h2>Tell People What the TV Is Doing</h2>
+      <p>A remote that silently fails is worse than a plastic one, because you cannot tell whether the TV ignored you or you missed the button. That is why a saved TV list is worth having, with a status for each set such as &ldquo;Ready to control&rdquo;. When something is not working, a plain message beats a spinner that never ends.</p>
+      <p>This is a lesson for any app that controls a device. Show the current state, say what the app is trying to do, and give one concrete next step when it fails.</p>
+
+      <h2>Names People Actually Use</h2>
+      <p>Two TVs called by their model numbers are hard to tell apart. Being able to rename a set to &ldquo;Living Room&rdquo; or &ldquo;Guest Bedroom&rdquo; sounds like a small feature, but it is what makes a list usable by everyone in the house. Beam keeps one shared list across the phones in a home, so the whole household sees the same names.</p>
+
+      <h2>Be Careful With Ideas That Sound Fun</h2>
+      <p>It is easy to imagine extras: favorite-channel shortcuts, a sleep timer, a voice button. These are only ideas, and none of them is promised. Each one adds screens, settings and more things that can differ between TV brands. A useful habit for any small app is to ask what a new feature would cost the person who just wants to change the volume, and to add it only if the answer is &ldquo;nothing.&rdquo;</p>
+
+      <h2>What Carries Over to Business Apps</h2>
+      <ul>
+        <li>Design for the real setting: a counter, a van, a kitchen or a couch.</li>
+        <li>Keep the first screen about the two or three jobs people do most.</li>
+        <li>Show status and write the error messages with care.</li>
+        <li>Let people use their own words for the things in the app.</li>
+      </ul>
+      <p>You can try the layout in the browser demo on the <a href="../projects/beam.html">Beam project page</a>. It uses sample TVs and does not connect to anything real. If you are weighing which features to start with in your own app, <a href="which-app-feature-first.html">Which App Feature Should a Small Business Build First?</a> covers that decision.</p>
+
+      <div class="post-cta">
+        <h3>Have a small app idea of your own?</h3>
+        <p>Tell me what you would like it to do and who will use it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
