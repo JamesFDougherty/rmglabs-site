@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showing an Unfinished App Honestly: Why Beam Has a Demo With Sample TVs | RMGLabs</title>
+<meta name="description" content="Why the Beam prototype has a browser demo that uses sample TVs, what a demo can and cannot prove, and how to show an early app without overpromising.">
+<link rel="canonical" href="https://rmglabs.net/blog/beam-sample-tv-demo.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Showing an Unfinished App Honestly: Why Beam Has a Demo With Sample TVs">
+<meta property="og:description" content="Why the Beam prototype has a browser demo that uses sample TVs, what a demo can and cannot prove, and how to show an early app without overpromising.">
+<meta property="og:url" content="https://rmglabs.net/blog/beam-sample-tv-demo.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Showing an Unfinished App Honestly: Why Beam Has a Demo With Sample TVs","datePublished":"2026-12-18","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/beam-sample-tv-demo.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>Showing an Unfinished App Honestly: Why Beam Has a Demo With Sample TVs</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 18, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Showing an app before it is finished is a little awkward. <a href="../projects/beam.html">Beam</a>, our one-remote-for-every-TV project, is an early prototype that is still being tested on more TV models and is not in the app stores yet. Even so, the project page has a live demo you can open in your browser. This post is about why, and about what an honest demo of an unfinished app looks like.</p>
+
+      <h2>Why a Demo at All</h2>
+      <p>A screenshot shows what an app looks like. A demo shows what it feels like: how many taps it takes to switch to HDMI 2, whether the buttons are big enough, whether the TV list makes sense at a glance. Those are the questions a person can answer in thirty seconds of poking around, long before anyone has tested the app on every TV in the house.</p>
+
+      <h2>Why the Demo Uses Sample TVs</h2>
+      <p>A web page cannot reach the TVs on your home Wi-Fi, and a demo that pretended to would be misleading. So the demo uses sample TVs and does not connect to anything real. Pressing a button there moves the demo, not your television. That is the honest version of the trade: you get to try the layout, and nobody is promised something the demo cannot do.</p>
+
+      <h2>What a Demo Can and Cannot Prove</h2>
+      <p>It helps to be clear about both sides.</p>
+      <ul>
+        <li><strong>It can show</strong> the remote layout, the saved TV list with its status messages, renaming, and the on-screen setup tips for each brand.</li>
+        <li><strong>It cannot show</strong> how a particular TV model behaves, how reliably a set is found on your network, or what happens when a TV is asleep or on a different Wi-Fi band.</li>
+      </ul>
+      <p>Those real-world details are exactly why Beam is still described as a prototype. Each TV maker speaks its own language, and older sets can behave differently from newer ones (see <a href="how-beam-connects-to-tvs.html">One Remote, Four TV Brands</a>). A demo is not a substitute for testing on real hardware, and it should not be presented as one.</p>
+
+      <h2>Rules for Showing Early Work</h2>
+      <ol>
+        <li><strong>Label it.</strong> Say &ldquo;early prototype&rdquo; where people will see it, not only in the fine print.</li>
+        <li><strong>Say what is fake.</strong> If the data is sample data, say so on the page.</li>
+        <li><strong>List only what exists.</strong> Describe the features that work today. Ideas can be mentioned as ideas, but they should never sit in the same list as working features.</li>
+        <li><strong>Do not promise dates.</strong> If it is not in the app stores, say it is not in the app stores.</li>
+        <li><strong>Invite feedback.</strong> The point of showing early work is to hear what is confusing before more is built.</li>
+      </ol>
+
+      <h2>What Carries Over to Business Apps</h2>
+      <p>If you are planning an app for your business, a clickable demo is one of the cheapest ways to find problems. Sketch the three or four screens that matter, link them together with sample information, and put them in front of a few real customers or staff. Ask them to do one job, such as booking a slot or reordering a favorite, and watch where they hesitate. Changing a sketch costs very little; changing a finished app costs a good deal more.</p>
+      <p>The same honesty applies when you describe the app to customers. If you are choosing what to build first, <a href="which-app-feature-first.html">Which App Feature Should a Small Business Build First?</a> is a good companion. You can also browse the full list of apps on the <a href="../projects/">projects page</a>.</p>
+
+      <p>You can try the Beam demo on the <a href="../projects/beam.html">Beam project page</a>. It is a layout preview with sample TVs, and it is meant to be poked at.</p>
+
+      <div class="post-cta">
+        <h3>Want to see your app idea before it is built?</h3>
+        <p>Tell me what you would like it to do and who will use it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
