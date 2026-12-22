@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which VMs Have Been Powered Off for Weeks? A Read-Only PowerCLI Report | RMGLabs</title>
+<meta name="description" content="A read-only PowerCLI script lists powered-off VMs, when each was last powered off and how much space it reserves, so you can ask owners before cleaning up.">
+<link rel="canonical" href="https://rmglabs.net/blog/powered-off-vm-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which VMs Have Been Powered Off for Weeks? A Read-Only PowerCLI Report">
+<meta property="og:description" content="List powered-off VMs and when they were last shut down, with a safe, read-only PowerCLI script.">
+<meta property="og:url" content="https://rmglabs.net/blog/powered-off-vm-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Which VMs Have Been Powered Off for Weeks? A Read-Only PowerCLI Report","datePublished":"2026-12-10","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/powered-off-vm-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; Housekeeping</div>
+    <h1>Which VMs Have Been Powered Off for Weeks? A Read-Only PowerCLI Report</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 10, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Almost every virtual environment collects a few machines that were switched off &ldquo;for now&rdquo; and never switched back on. A test server from an old project, a migration leftover, a template someone forgot to convert. They do not use CPU, but they still hold disk space, show up in backups and licensing reviews, and make the inventory harder to read. Before anyone deletes anything, you need two answers: which VMs are powered off, and for how long. A short read-only PowerCLI script can give you both.</p>
+
+      <h2>Why Powered-Off Is Not the Same as Unused</h2>
+      <p>A powered-off VM may be a seasonal system that runs once a quarter, a disaster-recovery copy, or a machine waiting for an owner to finish a project. That is why this report is built to start conversations, not to delete things. It lists the facts and leaves the decision with the people who know the system.</p>
+
+      <h2>Where the Date Comes From</h2>
+      <p>A VM does not store &ldquo;powered off on this date&rdquo; as a simple property. vCenter records it as an event instead, and PowerCLI can read those events with <code>Get-VIEvent</code>. The script asks for events on each powered-off VM and picks the newest power-off event. One limit to know about: vCenter only keeps events for a set time. Broadcom has documented a default of 30 days for tasks and events in recent vSphere versions, and your administrator may have changed it. If a VM was switched off before your history starts, the report says so plainly instead of guessing, and that is useful information in its own right: it has been off at least as long as your event history reaches.</p>
+
+      <h2>What the Report Shows</h2>
+      <ul>
+        <li>The VM name and the folder it lives in.</li>
+        <li>Provisioned and used disk space in GB.</li>
+        <li>The date of the most recent power-off event, if it is still in the event history.</li>
+      </ul>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account with read access. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-PoweredOffVmReport.ps1</code>. It only reads: it does not delete, move or power on anything.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Lists powered-off VMs with their last power-off date and disk space.
+.DESCRIPTION
+Finds every powered-off VM, then searches vCenter events for the most
+recent power-off event within the number of days you choose. VMs with no
+matching event are labelled as such. Optionally exports to CSV.
+Read-only: nothing is changed.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-12-10
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Table on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER DaysBack
+How many days of event history to search. Default is 30.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the report.
+.EXAMPLE
+.\Get-PoweredOffVmReport.ps1 -Server vcenter.example.local -DaysBack 30
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [int]$DaysBack = 30,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    $since = (Get-Date).AddDays(-$DaysBack)
+    $vms = Get-VM | Where-Object { $_.PowerState -eq 'PoweredOff' }
+
+    $report = foreach ($vm in $vms) {
+        $last = Get-VIEvent -Entity $vm -Start $since -MaxSamples 1000 |
+            Where-Object { $_ -is [VMware.Vim.VmPoweredOffEvent] } |
+            Sort-Object CreatedTime -Descending |
+            Select-Object -First 1
+
+        if ($last) { $when = $last.CreatedTime.ToString('yyyy-MM-dd') }
+        else { $when = "Not in the last $DaysBack days of events" }
+
+        [pscustomobject]@{
+            VM            = $vm.Name
+            Folder        = $vm.Folder.Name
+            ProvisionedGB = [math]::Round($vm.ProvisionedSpaceGB, 1)
+            UsedGB        = [math]::Round($vm.UsedSpaceGB, 1)
+            LastPowerOff  = $when
+        }
+    }
+
+    if ($report) {
+        $report | Sort-Object ProvisionedGB -Descending |
+            Format-Table -AutoSize | Out-Host
+        if ($CsvPath) { $report | Export-Csv -Path $CsvPath -NoTypeInformation }
+    }
+    else {
+        Write-Host 'No powered-off VMs found.'
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results</h2>
+      <ul>
+        <li><strong>A recent date:</strong> someone switched it off lately, probably on purpose. Ask them before assuming it is abandoned.</li>
+        <li><strong>&ldquo;Not in the last N days&rdquo;:</strong> it has been off longer than your history. Check the VM notes, the folder and the backup records, then ask the likely owner.</li>
+        <li><strong>Large provisioned size:</strong> sorting by size puts the biggest wins at the top, but remember that provisioned space is a ceiling. Thin-provisioned disks may use far less, which is why used space is shown too.</li>
+      </ul>
+      <p>Two cautions. The report only covers machines that are off right now, and the date is the most recent power-off found in your history. Also, the script runs one event query per VM, so on a very large inventory try it on a smaller vCenter or lower <code>DaysBack</code> first.</p>
+
+      <h2>From List to Cleanup</h2>
+      <p>Send the CSV to the owners with a simple question: still needed, or can it go? Give a deadline, and keep a backup or export of anything you remove. Only after the answers are in should you plan any change, and then do it deliberately, one VM at a time, with the confirmation prompts left on. Pair this report with the <a href="vm-inventory-report.html">VM inventory report</a> to see owners and notes, and tidy up old snapshots first with the <a href="snapshot-cleanup-report.html">snapshot report</a>, since snapshots on a powered-off VM can hold a lot of space too.</p>
+
+      <h2>Make It a Habit</h2>
+      <p>Run the report monthly and save each CSV. Over a few months you will see which machines keep appearing, and the conversation with their owners gets easier when you can say exactly how long each one has been quiet.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
