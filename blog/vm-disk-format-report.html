@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thin or Thick? A Read-Only PowerCLI Virtual Disk Format Report | RMGLabs</title>
+<meta name="description" content="A read-only PowerCLI script that lists every virtual disk with its provisioning format (thin, thick or eager zeroed thick), size and datastore, and how to read the results.">
+<link rel="canonical" href="https://rmglabs.net/blog/vm-disk-format-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Thin or Thick? A Read-Only PowerCLI Virtual Disk Format Report">
+<meta property="og:description" content="A read-only PowerCLI script that lists every virtual disk with its provisioning format (thin, thick or eager zeroed thick), size and datastore, and how to read the results.">
+<meta property="og:url" content="https://rmglabs.net/blog/vm-disk-format-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Thin or Thick? A Read-Only PowerCLI Virtual Disk Format Report","datePublished":"2026-12-25","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/vm-disk-format-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; Storage</div>
+    <h1>Thin or Thick? A Read-Only PowerCLI Virtual Disk Format Report</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 25, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Every virtual disk in vSphere is provisioned in one of a few formats, and the choice affects how much datastore space is used today and how much could be needed tomorrow. After a few years of migrations, clones and templates, most environments end up with a mix nobody planned. A short read-only PowerCLI script can list every disk with its format, size and datastore, so you can see what you actually have.</p>
+
+      <h2>The Three Formats in Plain Language</h2>
+      <ul>
+        <li><strong>Thin:</strong> space is taken from the datastore only as the guest writes data. It saves space, but the datastore can fill up if many thin disks grow at once. See the <a href="datastore-capacity-report.html">datastore capacity report</a> for keeping an eye on that.</li>
+        <li><strong>Thick (lazy zeroed):</strong> the full size is reserved on the datastore up front, and blocks are cleared the first time they are written.</li>
+        <li><strong>Eager zeroed thick:</strong> the full size is reserved and cleared at creation. Some features, such as certain clustering setups, ask for this format.</li>
+      </ul>
+      <p>PowerCLI reports these as <code>Thin</code>, <code>Thick</code> and <code>EagerZeroedThick</code> in the <code>StorageFormat</code> property of each hard disk. Some storage systems, such as vSAN or arrays that thin-provision behind the scenes, handle space differently, so treat the result as what vSphere records, not the whole storage story.</p>
+
+      <h2>Why Look at This at All?</h2>
+      <ul>
+        <li><strong>Surprises in capacity:</strong> a datastore full of thin disks can run out of space even though every VM looks small today.</li>
+        <li><strong>Wasted space:</strong> a large thick disk that is mostly empty holds space nobody else can use.</li>
+        <li><strong>Consistency:</strong> if your team has a standard format, the report shows which disks drifted from it.</li>
+      </ul>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account with read access. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-VMDiskFormatReport.ps1</code>. It only reads: it does not convert, resize or move any disk.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Lists every virtual disk with its provisioning format, size and datastore.
+.DESCRIPTION
+Reads the hard disks of all VMs with Get-HardDisk and reports the VM name,
+disk label, provisioning format (Thin, Thick or EagerZeroedThick), capacity
+in GB, persistence mode and datastore. Optionally filters to one format.
+Read-only: nothing is changed.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-12-25
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Table on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER Format
+Optional. Only show disks with this format: Thin, Thick or EagerZeroedThick.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the report.
+.EXAMPLE
+.\Get-VMDiskFormatReport.ps1 -Server vcenter.example.local
+.EXAMPLE
+.\Get-VMDiskFormatReport.ps1 -Server vcenter.example.local -Format Thin -CsvPath .\thin-disks.csv
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [ValidateSet('Thin', 'Thick', 'EagerZeroedThick')][string]$Format,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    $disks = Get-VM | Get-HardDisk
+
+    $report = foreach ($disk in $disks) {
+        # The file name looks like: [DatastoreName] folder/disk.vmdk
+        $datastore = ''
+        if ($disk.Filename -match '^\[(?&lt;ds&gt;[^\]]+)\]') { $datastore = $Matches['ds'] }
+
+        [pscustomobject]@{
+            VM          = $disk.Parent.Name
+            Disk        = $disk.Name
+            Format      = [string]$disk.StorageFormat
+            CapacityGB  = [math]::Round($disk.CapacityGB, 1)
+            Persistence = [string]$disk.Persistence
+            Datastore   = $datastore
+        }
+    }
+
+    if ($Format) { $report = $report | Where-Object { $_.Format -eq $Format } }
+
+    if ($report) {
+        $report = $report | Sort-Object -Property CapacityGB -Descending
+        $report | Format-Table -AutoSize | Out-Host
+        $report | Group-Object -Property Format |
+            Select-Object -Property Name, Count |
+            Format-Table -AutoSize | Out-Host
+        if ($CsvPath) { $report | Export-Csv -Path $CsvPath -NoTypeInformation }
+    }
+    else {
+        Write-Host 'No matching virtual disks were found.'
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results</h2>
+      <ul>
+        <li><strong>Large thin disks on a nearly full datastore:</strong> the first thing to check. Growth you cannot see yet is still growth.</li>
+        <li><strong>Large thick disks on small VMs:</strong> may be fine on purpose, but they are the place to look when you need space back.</li>
+        <li><strong>Eager zeroed thick disks:</strong> usually deliberate. Confirm the reason before anyone suggests changing them.</li>
+        <li><strong>A mix on one VM:</strong> often a disk added later by someone using a different default.</li>
+        <li><strong>Persistence other than persistent:</strong> independent non-persistent disks can behave differently with snapshots and backups, so they are worth a note.</li>
+      </ul>
+
+      <h2>A Few Cautions</h2>
+      <p>This report changes nothing, and it should stay that way until you have talked to the VM owner. Converting a disk format is a real storage operation that uses I/O and datastore space while it runs, so plan it for a quiet period and follow your own change process. If you later write a script that makes changes, use <code>-WhatIf</code> first wherever the cmdlet supports it.</p>
+      <p>The script walks every VM with <code>Get-VM</code>, which is fine for most environments. On a very large inventory, run it for one cluster or folder at a time, or read about the trade-offs in <a href="get-vm-vs-get-view.html">Get-VM or Get-View?</a></p>
+
+      <h2>Where It Fits</h2>
+      <p>Run it alongside the <a href="datastore-capacity-report.html">datastore capacity report</a> and the <a href="snapshot-cleanup-report.html">snapshot report</a>: together they explain most &ldquo;where did the space go?&rdquo; questions. Keep the CSV each quarter and compare, and you will see whether the mix is drifting toward what you want.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
