@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which VMs Are Missing Tags? A Read-Only PowerCLI Report | RMGLabs</title>
+<meta name="description" content="A short read-only PowerCLI script lists the virtual machines that have no tag in the categories you care about, such as owner or backup tier.">
+<link rel="canonical" href="https://rmglabs.net/blog/missing-vm-tags-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which VMs Are Missing Tags? A Read-Only PowerCLI Report">
+<meta property="og:description" content="Find the virtual machines with no owner, backup or environment tag, using a safe, read-only PowerCLI script.">
+<meta property="og:url" content="https://rmglabs.net/blog/missing-vm-tags-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Which VMs Are Missing Tags? A Read-Only PowerCLI Report","datePublished":"2026-11-30","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/missing-vm-tags-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; Tagging</div>
+    <h1>Which VMs Are Missing Tags? A Read-Only PowerCLI Report</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>November 30, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Ask who owns a particular virtual machine and the answer is often a shrug, followed by a search through old tickets. vSphere tags are a simple way to keep that kind of detail on the VM itself: who looks after it, which backup schedule it belongs to, whether it is test or production. Tags only help when they are filled in, though, and gaps are easy to miss in a long inventory. A short read-only PowerCLI report shows you where they are.</p>
+
+      <h2>Categories First, Then Tags</h2>
+      <p>In vSphere, every tag lives inside a category. A category such as <code>Owner</code> might hold one tag per team, while <code>Backup</code> might hold tags such as Daily, Weekly and None. Each category also has two settings worth knowing. Its cardinality decides whether an object can carry one tag from that category or several, and its associable object types limit what the tags can be attached to. The <a href="https://developer.broadcom.com/powercli/latest/vmware.vimautomation.core/commands/new-tagcategory">New-TagCategory reference</a> describes both options.</p>
+      <p>Start small. Two or three categories that answer real questions are far more useful than a dozen that nobody maintains. It also helps to offer an honest choice such as None or Unknown, so a deliberate decision looks different from a blank.</p>
+
+      <h2>What the Report Does</h2>
+      <ul>
+        <li>Reads the assignments in each category you name with <code>Get-TagAssignment</code>.</li>
+        <li>Compares them with the VM list from <code>Get-VM</code>.</li>
+        <li>Shows each VM that has no tag in at least one of those categories, and which ones are missing.</li>
+        <li>Optionally saves the same rows to CSV, including the tags each VM already has.</li>
+      </ul>
+      <p>It asks for each category&rsquo;s assignments once and matches them in memory, instead of querying vCenter separately for every VM. It checks tags assigned to the VM itself, so a tag on a folder or cluster does not count for the VMs inside it. VMs whose names begin with <code>vCLS</code> are skipped because vSphere manages those, and templates are not included.</p>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account that can view the inventory and its tags. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-MissingVMTag.ps1</code>, then give it your vCenter address and your own category names. It only reads: it does not create, change or assign any tag.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Lists virtual machines that are missing a tag in chosen tag categories.
+.DESCRIPTION
+Reads the tag assignments for each category you name, compares them with
+the virtual machine inventory and lists every VM that has no tag in one
+or more of those categories. VMs whose names start with vCLS are skipped
+and templates are not included. Optionally exports the list to CSV.
+Read-only: no tags are created, changed or assigned.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-11-30
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Text and tables on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER CategoryName
+One or more tag category names that every VM should have a tag from.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the report.
+.EXAMPLE
+.\Get-MissingVMTag.ps1 -Server vcenter.example.local -CategoryName Owner,Backup
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [Parameter(Mandatory)][string[]]$CategoryName,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    # One lookup table per category: object ID -&gt; tag names
+    $lookup = [ordered]@{}
+    foreach ($name in $CategoryName) {
+        $category = Get-TagCategory -Name $name -ErrorAction Stop
+        if (-not $category) { throw "Tag category not found: $name" }
+        $table = @{}
+        Get-TagAssignment -Category $category -ErrorAction Stop |
+            ForEach-Object {
+                $id = $_.Entity.Id
+                $table[$id] = @($table[$id]) + $_.Tag.Name
+            }
+        $lookup[$name] = $table
+    }
+
+    $vms = @(Get-VM -ErrorAction Stop |
+        Where-Object { $_.Name -notlike 'vCLS*' })
+
+    $report = @(foreach ($vm in $vms) {
+        $row = [ordered]@{
+            VM         = $vm.Name
+            PowerState = $vm.PowerState
+        }
+        $missing = @()
+
+        foreach ($name in $lookup.Keys) {
+            $tags = @($lookup[$name][$vm.Id] | Where-Object { $_ })
+            $row[$name] = $tags -join ', '
+            if ($tags.Count -eq 0) { $missing += $name }
+        }
+
+        if ($missing) {
+            $row['Missing'] = $missing -join ', '
+            [pscustomobject]$row
+        }
+    })
+
+    Write-Host "VMs checked: $($vms.Count)"
+    Write-Host "VMs missing at least one tag: $($report.Count)"
+
+    if ($report) {
+        $report | Sort-Object VM |
+            Format-Table VM, PowerState, Missing -AutoSize -Wrap | Out-Host
+        if ($CsvPath) {
+            $report | Sort-Object VM |
+                Export-Csv -Path $CsvPath -NoTypeInformation
+        }
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results</h2>
+      <p>The screen shows two counts and then a table of VMs with gaps. If a category name is misspelled or cannot be read, the script stops with an error rather than reporting every VM as untagged. If no VMs are missing anything, you will see a count of zero and no CSV is written.</p>
+      <p>A long first list is normal. Rather than fixing it alphabetically, filter the CSV to powered-on VMs and start with the ones missing an owner, because an owner can usually fill in the rest. For powered-off machines with no owner, ask around before anyone suggests deleting them. A missing tag tells you the record is incomplete, not that the VM is unused.</p>
+
+      <h2>Filling the Gaps Safely</h2>
+      <p>For a handful of VMs, assigning tags in the vSphere Client is quick and easy to check. PowerCLI can also assign them with <code>New-TagAssignment</code>, but keep that as a separate, deliberate step. Confirm each value with the owner, try one VM first and view the result before doing more. Be aware that some backup tools and automation rules act on tags, so find out what reads a category before you change who is in it.</p>
+
+      <h2>Keep It From Drifting</h2>
+      <p>Tagging slips when it depends on memory. Add the required categories to your new VM request or build checklist, then run the report on a regular day, such as weekly or monthly, and review the short list with the team. Keep an eye on the tag values too, since near duplicates like two spellings of the same team make reports harder to trust.</p>
+      <p>Good tags make your other routines clearer. They pair well with the <a href="snapshot-cleanup-report.html">snapshot report</a>, where knowing the owner turns an old snapshot into a quick question, and with the <a href="patch-window-precheck.html">patch window pre-check</a>, where you need to reach people before the work begins.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>

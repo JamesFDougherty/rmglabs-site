@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Do You Test a Remote App on TVs You Do Not Own? Notes From the Beam Prototype | RMGLabs</title>
+<meta name="description" content="How we think about testing Beam, an early phone-remote prototype, across TV brands, models and home networks: a simple test matrix, honest compatibility notes and what carries over to other apps.">
+<link rel="canonical" href="https://rmglabs.net/blog/beam-testing-tv-models.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How Do You Test a Remote App on TVs You Do Not Own? Notes From the Beam Prototype">
+<meta property="og:description" content="A look at how an early phone-remote prototype gets tested across TV brands, models and home networks.">
+<meta property="og:url" content="https://rmglabs.net/blog/beam-testing-tv-models.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"How Do You Test a Remote App on TVs You Do Not Own? Notes From the Beam Prototype","datePublished":"2026-12-28","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/beam-testing-tv-models.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>How Do You Test a Remote App on TVs You Do Not Own? Notes From the Beam Prototype</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 28, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>A remote app has an awkward testing problem: it has to work on televisions that you do not own, on home networks you cannot see, running software the manufacturer may change next month. Beam, our early prototype of one phone remote for the whole house, runs into this every day. It is still being tested on more TV models and is not in the app stores yet. This post describes the way we think about that testing. It is a method, not a list of results.</p>
+
+      <h2>Why &ldquo;It Works on My TV&rdquo; Is Not Enough</h2>
+      <p>One TV on one network proves that the idea works. It says very little about whether it will work in your living room. Two sets from the same brand can differ by model year, software version and the settings someone has already changed. Add a mesh Wi-Fi system, a guest network or a router that keeps devices apart, and the same app can behave very differently from house to house.</p>
+
+      <h2>A Simple Test Matrix</h2>
+      <p>Rather than testing at random, it helps to write down the combinations that matter and tick them off. For a remote app, the columns look something like this:</p>
+      <ul>
+        <li><strong>Brand and model.</strong> Beam targets Roku, Samsung (including older models), Google TV and Fire TV, so each brand needs real sets, ideally from more than one year.</li>
+        <li><strong>First-time setup.</strong> Scanning for the TV, typing its address instead, and the brand-specific permission step. This is where most newcomers get stuck, so it deserves the most attention.</li>
+        <li><strong>TV state.</strong> Fully on, on a menu, playing, and in standby. Some sets will not answer from standby, and the app should say so plainly rather than appear broken.</li>
+        <li><strong>Network layout.</strong> Same Wi-Fi, a different band, a guest network and a mesh system.</li>
+        <li><strong>The bridge.</strong> For the TVs that use the Beam bridge on a home PC, test with the PC awake, asleep and off, and with the firewall set differently.</li>
+        <li><strong>More than one phone.</strong> Renaming a TV on one phone and checking that the shared list looks right on another.</li>
+      </ul>
+
+      <h2>Test the Failures on Purpose</h2>
+      <p>The happy path is the easy part. The more revealing tests are the ones where something is wrong: the TV is unplugged, the permission prompt was declined, the address was mistyped, the bridge was never started. For each, ask two questions. Does the app show the real state, such as a saved TV that is not &ldquo;Ready to control&rdquo;? And does the message tell a person what to try next? A remote that fails silently is worse than a plastic one.</p>
+
+      <h2>Be Honest About What Has Been Tested</h2>
+      <p>It is tempting to write &ldquo;works with all Samsung TVs&rdquo; on a project page. We would rather say what has actually been tried and keep the claim narrow. A short, truthful compatibility note, with the models that have been checked and the ones that have not, is more useful to a reader than a broad promise. It also protects the people who would otherwise buy or install something on a guess. The same thinking is behind the sample-TV browser demo, which is explained in <a href="beam-sample-tv-demo.html">Showing an Unfinished App Honestly</a>.</p>
+
+      <h2>Expect the Ground to Move</h2>
+      <p>Manufacturers update their TVs. A setting moves, a menu is renamed, a new operating system changes how developer access works. So testing is never finished. The practical habits are small ones: keep notes on the software version each test was run against, re-check after a TV update, and keep the brand-specific code in one place so a fix touches one spot. The post <a href="how-beam-connects-to-tvs.html">One Remote, Four TV Brands</a> shows why the brand-specific work lives where it does.</p>
+
+      <h2>What Carries Over to Business Apps</h2>
+      <p>Anything that talks to hardware faces the same problem: receipt printers, barcode scanners, card readers, door locks. Before building, borrow or buy two or three of the devices your customers really use. Write the matrix before you write the code. Test the unplugged and misconfigured cases as carefully as the working one. Then publish only the claims you have checked. If you want to see where this prototype stands today, the <a href="../projects/beam.html">Beam project page</a> has the current feature list and a browser demo that uses sample TVs and does not connect to anything real.</p>
+
+      <div class="post-cta">
+        <h3>Building something that talks to hardware?</h3>
+        <p>Tell me which devices it needs to work with and who will use it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
