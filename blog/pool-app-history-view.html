@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Pool App Idea, Not Yet Built: Turning a Notebook of Readings into a Trend | RMGLabs</title>
+<meta name="description" content="A planned, not-yet-built pool chemical app idea: how a simple history view could turn scribbled test results into a picture of how your pool behaves.">
+<link rel="canonical" href="https://rmglabs.net/blog/pool-app-history-view.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A Pool App Idea, Not Yet Built: Turning a Notebook of Readings into a Trend">
+<meta property="og:description" content="A planned pool app idea: a simple history view for test results. Not built yet.">
+<meta property="og:url" content="https://rmglabs.net/blog/pool-app-history-view.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"A Pool App Idea, Not Yet Built: Turning a Notebook of Readings into a Trend","datePublished":"2026-12-23","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/pool-app-history-view.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>A Pool App Idea, Not Yet Built: Turning a Notebook of Readings into a Trend</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 23, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Anyone who has kept a pool knows the notebook: a few numbers scribbled on the back of a test-kit box, a date if you were feeling organized. It works until you want to answer a simple question, such as &ldquo;Has this been drifting for a month, or is today a one-off?&rdquo; This is a look at one planned idea for answering it. To be clear up front: the pool chemical app has <strong>not been started</strong>. There is no app, no demo and no release date. This post is about how it might work, and what we would want to get right first.</p>
+
+      <h2>The Problem With Single Readings</h2>
+      <p>A single test result tells you where the water is today. It does not tell you which way it is heading. If a reading is a little off, the useful next question is whether it has been creeping that way after every hot weekend or every big rain. A page of dated numbers can answer that, but only if you are willing to read down a column and compare.</p>
+
+      <h2>The Idea: A History You Can Read at a Glance</h2>
+      <p>The plan is deliberately small. After each test, you type in the numbers your kit gives you. The app keeps them in a dated list and, for each measurement, draws a simple line over the last few weeks. A small band marks the range printed on your own test kit or recommended by your pool professional, so you can see whether a line sits inside it, hugs an edge or has wandered out.</p>
+      <p>That is all. No score, no verdict, and no instructions about how much of anything to add. Those decisions depend on your pool, your products and the label directions, and a general-purpose app should not guess at them.</p>
+
+      <h2>Details That Would Decide Whether It Gets Used</h2>
+      <ul>
+        <li><strong>One-handed entry.</strong> People test pools outdoors, often with wet hands and a phone in glare. Big buttons and quick number entry matter more than anything decorative.</li>
+        <li><strong>Notes next to the numbers.</strong> A short line such as &ldquo;after the storm&rdquo; or &ldquo;added product, per label&rdquo; makes the chart explain itself months later.</li>
+        <li><strong>Your units.</strong> Gallons or liters, and whatever your kit reports, should be set once and remembered.</li>
+        <li><strong>Works without a signal.</strong> Many back yards have weak Wi-Fi at the far end. Entries should save on the phone first and never be lost.</li>
+        <li><strong>Getting your data out.</strong> A simple export keeps the history yours, and it is easy to hand to a pool service if you ask for help.</li>
+      </ul>
+
+      <h2>What It Would Not Be</h2>
+      <p>It would not be a dosing calculator, a replacement for a professional test, or a safety tool. Pool chemicals can be hazardous when mishandled, so product labels and your pool professional remain the authority. The most useful thing a logbook app can do is show you the pattern clearly and then stay out of the way.</p>
+
+      <h2>Testing the Idea Before Building It</h2>
+      <p>The cheapest test needs no code at all. For a month, record your readings in a spreadsheet and draw the chart by hand. If you find yourself looking at the chart and learning something, the idea has legs. If you stop recording after two weeks, that is just as valuable to learn, and it costs nothing. The earlier post <a href="planning-a-pool-log-app.html">Planning a Pool Chemical App: What Version One Should Do</a> goes into the scope in more detail.</p>
+
+      <h2>Why Share an Idea This Early?</h2>
+      <p>Writing a plan down is a useful filter. Some ideas look great in your head and fall apart on the page; others get sharper. It is the same approach we use for client projects: describe the moment of use, list what version one will leave out, and test with paper before you build. If you want to see a project that has reached the working-prototype stage, <a href="../projects/beam.html">Beam, the one-remote-for-every-TV app</a>, has a live browser demo that uses sample TVs.</p>
+
+      <div class="post-cta">
+        <h3>Have a small idea you want to test?</h3>
+        <p>Tell me who it is for and the moment they would use it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>

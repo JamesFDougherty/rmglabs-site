@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planning a Pool Chemical App: What Version One Should Do | RMGLabs</title>
+<meta name="description" content="A planning sketch for a pool chemical log app that has not been started: what to record, what to leave out and where safety comes first.">
+<link rel="canonical" href="https://rmglabs.net/blog/planning-a-pool-log-app.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Planning a Pool Chemical App: What Version One Should Do">
+<meta property="og:description" content="A planning sketch for a pool chemical log app that has not been started: what to record, what to leave out and where safety comes first.">
+<meta property="og:url" content="https://rmglabs.net/blog/planning-a-pool-log-app.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Planning a Pool Chemical App: What Version One Should Do","datePublished":"2026-12-03","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/planning-a-pool-log-app.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Fun projects</div>
+    <h1>Planning a Pool Chemical App: What Version One Should Do</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 3, 2026</span><span>3 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>In an earlier post about <a href="fun-projects-beam-pool.html">two fun projects</a>, a pool chemical app came up as an idea. It still has not been started. There is no prototype, no download and no release date. What follows is the thinking that is worth doing before any code gets written, and it applies to almost any small app.</p>
+
+      <h2>Start With the Moment of Use</h2>
+      <p>Picture where the app would be used: standing next to the pool, possibly with wet hands, bright sun on the screen and a test kit in the other hand. That picture settles a lot of questions. Buttons should be large, text should be high contrast, and entering a reading should take a few taps rather than a form with a dozen fields. It also should not depend on a strong signal at the far end of the yard, so saving readings on the phone first makes sense.</p>
+
+      <h2>What Version One Would Record</h2>
+      <p>The proposed first version is a logbook, not a chemist. A single entry might hold:</p>
+      <ul>
+        <li>Date and time, filled in automatically.</li>
+        <li>Free chlorine and pH, typed in from your own test.</li>
+        <li>Which kind of test you used, such as strips or a drop kit.</li>
+        <li>What you added, in your own words, and any notes about weather, heavy use or cloudy water.</li>
+      </ul>
+      <p>From those entries the app could show a short history and a simple chart, so a slow drift is easier to spot than it is on the back of an envelope. Optional reminders could cover testing and filter cleaning.</p>
+
+      <h2>Showing Ranges Without Playing Expert</h2>
+      <p>It would help to mark readings that fall outside a target range, as long as the source of that range is clear. The CDC&rsquo;s <a href="https://www.cdc.gov/healthy-swimming/about/home-pool-and-hot-tub-water-treatment-and-testing.html">home pool guidance</a> lists a pH of 7.0&ndash;7.8 and free chlorine of at least 1 ppm in pools, or at least 2 ppm when cyanuric acid (a stabilizer) or a product containing it is used. Hot tubs have different guidance. So the app would need to ask what kind of water it is tracking, link to the source, and let owners adjust targets to match their equipment maker or pool professional.</p>
+      <p>The same page advises testing chlorine and pH at least twice a day, and more often when many people are swimming. A reminder feature should make that easy to set up.</p>
+
+      <h2>What to Leave Out on Purpose</h2>
+      <p>The tempting feature is a dosing calculator: enter the readings and be told how much to pour in. It is left out of version one. The answer depends on pool volume, the exact product and its strength, and a wrong number has real consequences. Pool chemicals can cause injuries, including when they are mixed together. Product labels and safety data sheets come first, and the CDC&rsquo;s <a href="https://www.cdc.gov/healthy-swimming/toolkit/pool-chemical-safety.html">pool chemical safety page</a> is a good read on storing chemicals separately, dry and in their original containers.</p>
+      <p>Also left out for now: accounts, social features, photo analysis of test strips and connections to sensors. Each could be interesting later, but none is needed to find out whether a simple log is useful.</p>
+
+      <h2>How to Test the Idea Cheaply</h2>
+      <p>Before building anything, keep the same columns in a notebook or spreadsheet for a few weeks. Notice which fields get skipped, what you wish you had written down and whether you ever look back at old readings. Then sketch two or three screens on paper and try entering a reading while standing outside. If the paper version is annoying, the app version probably will be too.</p>
+
+      <h2>The Same Approach for Business Apps</h2>
+      <p>Swap the pool for a daily equipment check, a cleaning log or a delivery temperature record and the questions barely change. Who is entering the data, where are they standing, what is the smallest useful version, and which features carry enough risk to wait? Answering those on one page can save a lot of rework. To see how an idea looks once it has become an early prototype, visit the <a href="../projects/beam.html">Beam project page</a>.</p>
+
+      <div class="post-cta">
+        <h3>Have a routine that deserves a simple app?</h3>
+        <p>Tell me what keeps annoying you and what you wish an app would do about it. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
