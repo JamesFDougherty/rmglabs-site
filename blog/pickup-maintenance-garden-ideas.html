@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three App Ideas: Pickup Slots, Maintenance Mode and a Garden Planting Calendar | RMGLabs</title>
+<meta name="description" content="Three app ideas, clearly labeled as ideas and not products: a pickup-slot board for small food shops, a maintenance-mode watcher for VMware admins and a simple garden planting calendar.">
+<link rel="canonical" href="https://rmglabs.net/blog/pickup-maintenance-garden-ideas.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Three App Ideas: Pickup Slots, Maintenance Mode and a Garden Planting Calendar">
+<meta property="og:description" content="Three clearly labeled app ideas for a food shop, a VMware team and a home gardener.">
+<meta property="og:url" content="https://rmglabs.net/blog/pickup-maintenance-garden-ideas.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Three App Ideas: Pickup Slots, Maintenance Mode and a Garden Planting Calendar","datePublished":"2026-12-29","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/pickup-maintenance-garden-ideas.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">App ideas</div>
+    <h1>Three App Ideas: Pickup Slots, Maintenance Mode and a Garden Planting Calendar</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 29, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Here are three more app ideas from the RMG Labs notebook. To be clear, these are <strong>ideas</strong>. None of them has been built, and nothing here is available to download. We share them because a good idea gets sharper when other people react to it. One is for a small shop, one is for an IT team and one is just for fun.</p>
+
+      <h2>Idea 1: A Pickup-Slot Board for Small Food Shops</h2>
+      <p><strong>Who it helps:</strong> a bakery, caf&eacute; or deli that takes orders ahead but gets swamped when everyone arrives at 12:05.</p>
+      <p><strong>Core features:</strong> the shop sets a few pickup windows, such as every 10 minutes, with a cap on how many orders fit in each. A customer picks a window and sees what is left. The kitchen gets one screen showing the next hour, sorted by pickup time. A customer who is running late can slide to the next open window with one tap.</p>
+      <p><strong>Why it is useful:</strong> it spreads the rush out and tells a customer when the food will actually be ready. If you are weighing it against loyalty or booking, <a href="which-app-feature-first.html">Which App Feature Should a Small Business Build First?</a> walks through that choice. For a look at a food-focused project, see <a href="../projects/the-coffee-shop.html">The Coffee Shop</a>.</p>
+
+      <h2>Idea 2: A Maintenance-Mode Watcher for VMware Admins</h2>
+      <p><strong>Who it helps:</strong> an IT team that patches ESXi hosts. Putting a host into maintenance mode is routine. Forgetting to take it out afterward is also routine, and it quietly leaves the cluster with less capacity than everyone believes.</p>
+      <p><strong>Core features:</strong> a read-only report or small dashboard that lists every host currently in maintenance mode, which cluster it belongs to and how long it has been there, based on a note kept by the person who started the work. Hosts past an agreed number of days are flagged at the top. A short &ldquo;reason&rdquo; field says whether it is planned patching or something that needs a follow-up.</p>
+      <p><strong>Why it is useful:</strong> it turns &ldquo;I thought that host was back&rdquo; into a list anyone can read. A first version would only look and report, and would never change a host. The ideas in <a href="host-health-report.html">ESXi Host Health at a Glance</a> are a natural starting point for the data side.</p>
+
+      <h2>Idea 3: A Garden Planting Calendar</h2>
+      <p><strong>Who it helps:</strong> a home gardener who keeps forgetting when to start seeds indoors, when to move seedlings out and when to harvest.</p>
+      <p><strong>Core features:</strong> the person enters a rough last-frost date for their area once, then picks the plants they are growing. The app lays out a simple calendar of &ldquo;start seeds,&rdquo; &ldquo;move outside&rdquo; and &ldquo;check for harvest&rdquo; reminders relative to that date. A notes box per plant records what worked last year, such as which tomato did best.</p>
+      <p><strong>Why it is useful:</strong> gardening timing is easy to lose track of, and a paper chart is hard to adjust when spring runs late. The dates would be starting points that the gardener can edit, not promises, because local weather always has the last word.</p>
+
+      <h2>What These Three Have in Common</h2>
+      <p>Each one answers a single recurring question: &ldquo;When is my order ready?&rdquo;, &ldquo;Which host did we forget?&rdquo; and &ldquo;What should I plant this week?&rdquo; Each can start with one screen and one list, and none needs a complicated setup. That is usually the sign of an idea worth testing. Before building anything, try it on paper for two weeks and see whether people actually use the list.</p>
+      <p>If one of these sounds like something you would use, or you have a better idea of your own, get in touch below. We would like to hear which problem you would solve first.</p>
+
+      <div class="post-cta">
+        <h3>Have an app idea of your own?</h3>
+        <p>Tell me what problem you want to solve and who it is for. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>

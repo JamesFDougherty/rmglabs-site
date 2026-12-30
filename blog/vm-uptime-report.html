@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Which VMs Have Not Been Rebooted in Months? A Read-Only PowerCLI Uptime Report | RMGLabs</title>
+<meta name="description" content="A read-only PowerCLI script lists powered-on VMs by guest uptime, so you can spot servers that have gone months without a reboot and are likely missing patches.">
+<link rel="canonical" href="https://rmglabs.net/blog/vm-uptime-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Which VMs Have Not Been Rebooted in Months? A Read-Only PowerCLI Uptime Report">
+<meta property="og:description" content="Find long-running VMs that may be waiting on a reboot, with a safe, read-only PowerCLI script.">
+<meta property="og:url" content="https://rmglabs.net/blog/vm-uptime-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Which VMs Have Not Been Rebooted in Months? A Read-Only PowerCLI Uptime Report","datePublished":"2026-12-22","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/vm-uptime-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; Patching</div>
+    <h1>Which VMs Have Not Been Rebooted in Months? A Read-Only PowerCLI Uptime Report</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 22, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>Most operating system patches only take full effect after a reboot. A server that has been running for eight months has very likely been skipping that last step, even if the patching tool reports success. A short read-only PowerCLI script can list your powered-on VMs by uptime, so the longest-running ones are easy to spot and bring up at the next maintenance window.</p>
+
+      <h2>What &ldquo;Uptime&rdquo; Means Here</h2>
+      <p>vSphere keeps two related numbers for each VM, and they are easy to mix up:</p>
+      <ul>
+        <li><strong>Guest uptime:</strong> how long the operating system inside the VM has been running, reported through VMware Tools. A guest reboot resets it. This is the number that matters for patching.</li>
+        <li><strong>Power-on time:</strong> when the VM was last powered on from vSphere's point of view. A reboot from inside the guest does not change it.</li>
+      </ul>
+      <p>The script shows both, and sorts by guest uptime. If VMware Tools is not running, vSphere has no guest uptime to report, so those VMs show a blank value. That is a useful finding on its own, and the <a href="vmware-tools-status-report.html">VMware Tools status report</a> covers it in more detail.</p>
+
+      <h2>Why It Uses Get-View</h2>
+      <p>Uptime lives in the VM's summary data, which the plain <code>Get-VM</code> object does not expose directly. <code>Get-View</code> can fetch just the few properties you ask for, which keeps the script quick on a large inventory. If you want the full comparison, see <a href="get-vm-vs-get-view.html">Get-VM or Get-View?</a></p>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account with read access. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-VMUptimeReport.ps1</code>. It only reads: it does not restart or change any VM.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Lists powered-on VMs by guest uptime, longest first.
+.DESCRIPTION
+Reads the summary data of every VM with Get-View and reports guest uptime
+in days (from VMware Tools) and the date the VM was last powered on. Only
+VMs at or above -MinimumDays are shown. VMs without a guest uptime value,
+usually because VMware Tools is not running, are listed with a blank
+uptime. Read-only: nothing is changed.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-12-22
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Table on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER MinimumDays
+Only show VMs with at least this many days of guest uptime. Default is 30.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the report.
+.EXAMPLE
+.\Get-VMUptimeReport.ps1 -Server vcenter.example.local
+.EXAMPLE
+.\Get-VMUptimeReport.ps1 -Server vcenter.example.local -MinimumDays 90 -CsvPath .\uptime.csv
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [int]$MinimumDays = 30,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    # Ask only for the properties the report needs.
+    $properties = @(
+        'Name',
+        'Summary.Config.GuestFullName',
+        'Summary.Runtime.PowerState',
+        'Summary.Runtime.BootTime',
+        'Summary.QuickStats.UptimeSeconds'
+    )
+    $views = Get-View -ViewType VirtualMachine -Property $properties |
+        Where-Object { $_.Summary.Runtime.PowerState -eq 'poweredOn' }
+
+    $report = foreach ($view in $views) {
+        $seconds = $view.Summary.QuickStats.UptimeSeconds
+        $days = $null
+        if ($seconds) { $days = [math]::Round($seconds / 86400, 1) }
+
+        # Keep VMs with no uptime value so they are not silently hidden.
+        if (($null -ne $days) -and ($days -lt $MinimumDays)) { continue }
+
+        $bootTime = $view.Summary.Runtime.BootTime
+        [pscustomobject]@{
+            VM            = $view.Name
+            GuestOS       = $view.Summary.Config.GuestFullName
+            UptimeDays    = $days
+            PoweredOnSince = if ($bootTime) { $bootTime.ToString('yyyy-MM-dd') } else { '' }
+        }
+    }
+
+    if ($report) {
+        $report = $report | Sort-Object -Property UptimeDays -Descending
+        $report | Format-Table -AutoSize | Out-Host
+        if ($CsvPath) { $report | Export-Csv -Path $CsvPath -NoTypeInformation }
+    }
+    else {
+        Write-Host "No powered-on VMs with $MinimumDays or more days of uptime were found."
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results</h2>
+      <ul>
+        <li><strong>Very long guest uptime:</strong> the likeliest candidates for pending reboots. Check whether patches are installed but waiting.</li>
+        <li><strong>Blank uptime:</strong> VMware Tools is not running or not installed, so vSphere cannot tell. Worth a look, since the same VMs are often missing from other reports.</li>
+        <li><strong>Old power-on date but short guest uptime:</strong> the guest is being rebooted from inside, which is healthy.</li>
+        <li><strong>Long uptime on purpose:</strong> some systems really do run for a long time. Note the reason so nobody has to ask again.</li>
+      </ul>
+
+      <h2>A Few Cautions</h2>
+      <p>Uptime is a clue, not proof. A VM can have a short uptime and still be missing patches, and a VM with a long uptime may be fully patched on a system that applies updates without restarting. Use the list to start conversations with the owners, and confirm in your patching tool before acting. Never reboot a VM just because it appears in a report.</p>
+
+      <h2>Where It Fits</h2>
+      <p>Run it a week or two before your maintenance window, along with the <a href="patch-window-precheck.html">patch window pre-check</a>, and send the owners of the longest-running servers a short heads-up. After the window, run it again: the list should be much shorter.</p>
+
+      <h2>Make It a Habit</h2>
+      <p>Keep the CSV each month. If the same VMs show up month after month, the problem is usually a missing owner or a missing maintenance window, not the script.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
