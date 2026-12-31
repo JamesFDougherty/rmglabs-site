@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can Everyone Use Your App? Accessibility Basics for Small Business Apps | RMGLabs</title>
+<meta name="description" content="A plain-language checklist for making a small business app readable and usable by more customers: text size, contrast, tap targets, screen readers and testing.">
+<link rel="canonical" href="https://rmglabs.net/blog/app-accessibility-basics.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can Everyone Use Your App? Accessibility Basics for Small Business Apps">
+<meta property="og:description" content="A plain-language accessibility checklist for small business apps.">
+<meta property="og:url" content="https://rmglabs.net/blog/app-accessibility-basics.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Can Everyone Use Your App? Accessibility Basics for Small Business Apps","datePublished":"2026-12-26","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/app-accessibility-basics.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">Mobile apps &middot; Accessibility</div>
+    <h1>Can Everyone Use Your App? Accessibility Basics for Small Business Apps</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 26, 2026</span><span>4 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>An app that only works well for some customers is leaving others out, and often without anyone noticing. Accessibility sounds like a specialist topic, but most of it comes down to ordinary habits: readable text, clear contrast, buttons that are easy to hit and screens that make sense when read aloud. A small business can get most of the way there with a short checklist.</p>
+
+      <h2>Who Benefits</h2>
+      <p>Accessibility is not only for people with permanent disabilities. A customer with tired eyes, a cracked screen, a sore wrist, a loud room or bright sunlight benefits from the same things. Older customers, who are a large group for many local businesses, often rely on bigger text and simpler screens. Designing for the edges tends to make the app better for everyone in the middle.</p>
+
+      <h2>Text That Can Grow</h2>
+      <p>Both iPhone and Android let people choose a larger text size in their system settings. A good app respects that choice instead of fixing every label at one size. Test it: set the phone to its largest text setting and open your app. If words are cut off, buttons overlap or a price disappears, the layout needs work. Plan for text to wrap onto a second line rather than assuming it fits on one.</p>
+
+      <h2>Contrast and Color</h2>
+      <p>Light grey text on a white background looks stylish and is hard to read, especially outdoors. The widely used web accessibility guidelines (WCAG) suggest a contrast ratio of at least 4.5 to 1 for normal body text, and free contrast checkers will measure your colors in seconds. Also avoid using color as the only signal. If an out-of-stock item is shown only in red, a color-blind customer may miss it, so add a word or an icon as well.</p>
+
+      <h2>Buttons You Can Actually Hit</h2>
+      <p>Small, crowded buttons are frustrating for everyone and nearly unusable for some. Apple&rsquo;s design guidance recommends touch targets of about 44 by 44 points, and Google&rsquo;s Material guidance suggests about 48 by 48 dp. Leave some space between neighbors so a slip does not trigger the wrong action, particularly for anything that spends money or deletes something.</p>
+
+      <h2>Labels for Screen Readers</h2>
+      <p>People who are blind or have low vision use screen readers, called VoiceOver on iPhone and TalkBack on Android. These read out the labels attached to each element. A button that is only an icon, such as a heart or a bag, needs a text label like &ldquo;Add to favorites&rdquo; or &ldquo;View order&rdquo;, or the reader will say something unhelpful or nothing at all. Images that carry meaning need a short description, while purely decorative ones should be skipped.</p>
+      <p>Order matters too. The reader moves through the screen in sequence, so the title should come first and the main action should be easy to find without swiping through everything else.</p>
+
+      <h2>Simple Flows and Clear Words</h2>
+      <ul>
+        <li>Use plain language and short sentences, especially in error messages. &ldquo;Please enter a phone number with area code&rdquo; beats &ldquo;Invalid input&rdquo;.</li>
+        <li>Do not rely on a timer. If a customer needs longer to finish a form, let them.</li>
+        <li>Keep the main path short, as covered in our look at <a href="which-app-feature-first.html">which feature to build first</a>.</li>
+        <li>Avoid gestures as the only way to do something. Provide a visible button as well.</li>
+        <li>Keep videos and animation optional, and make sure nothing flashes rapidly.</li>
+      </ul>
+
+      <h2>A Quick Test You Can Run Today</h2>
+      <p>You do not need special equipment. Turn on VoiceOver or TalkBack and try to place an order with your eyes closed, or at least with the screen turned away. Then switch to the largest text size and repeat the journey. Finally, view the app in bright light or with the brightness turned low. Write down every place you got stuck, and fix the worst ones first. If you are still deciding between an app and a <a href="app-or-mobile-website.html">mobile-friendly website</a>, the same checks apply to a website, and the same habits pay off there.</p>
+
+      <h2>Make It Part of the Process</h2>
+      <p>Accessibility is far cheaper when it is considered during design than when it is added after launch. Ask any builder or platform you consider how they handle text scaling, labels and contrast, and include these checks in your testing, alongside the <a href="app-numbers-to-watch.html">numbers you track after launch</a>. If you are weighing what customer details to ask for, our note on <a href="app-privacy-basics.html">app privacy basics</a> pairs well with this one.</p>
+      <p>These are the kinds of questions we keep in mind while designing <a href="../projects/the-coffee-shop.html">The Coffee Shop</a>, a customer app that is still in the design stage and is not yet available. Details may change as the design develops.</p>
+
+      <div class="post-cta">
+        <h3>Want a second pair of eyes on your app?</h3>
+        <p>Send me a description or a link and I will point out the quick accessibility wins, with no jargon. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
