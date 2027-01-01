@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is VMware Tools Up to Date? A Read-Only PowerCLI Status Report | RMGLabs</title>
+<meta name="description" content="A short read-only PowerCLI script shows which virtual machines have VMware Tools missing, out of date or not running, so you can plan updates before a patch window.">
+<link rel="canonical" href="https://rmglabs.net/blog/vmware-tools-status-report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Is VMware Tools Up to Date? A Read-Only PowerCLI Status Report">
+<meta property="og:description" content="Check VMware Tools status across your whole inventory with a safe, read-only PowerCLI script.">
+<meta property="og:url" content="https://rmglabs.net/blog/vmware-tools-status-report.html">
+<meta property="og:image" content="https://rmglabs.net/assets/brand/social/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/brand/icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/brand/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/brand/site.webmanifest">
+<meta name="theme-color" content="#14161c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="../home.css">
+<link rel="stylesheet" href="blog.css?v=11">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Is VMware Tools Up to Date? A Read-Only PowerCLI Status Report","datePublished":"2026-12-07","author":{"@type":"Organization","name":"RMG Labs"},"publisher":{"@type":"Organization","name":"RMG Labs"},"mainEntityOfPage":"https://rmglabs.net/blog/vmware-tools-status-report.html","image":"https://rmglabs.net/assets/brand/social/og-image.png"}
+</script>
+</head>
+<body class="home">
+<header class="nav"><div class="wrap">
+  <a class="logo" href="../index.html" aria-label="RMG Labs home">
+    <svg class="peak" viewBox="0 0 40 38" aria-hidden="true"><polygon points="2,36 18,3 28,22 20,36" fill="#3f9dfd"/><polygon points="18,3 38,36 24,36 20,22" fill="#1f56d6"/></svg>
+    <span class="word"><span class="rmg">RMG</span> <span class="labs">LABS</span></span>
+  </a>
+  <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <nav id="site-nav"><a href="../index.html#build">What I build</a><a href="../projects/">Projects</a><a href="../index.html#about">About</a><a href="../blog/">Blog</a><a href="../index.html#contact" class="pill">Contact</a></nav>
+</div></header>
+
+<main>
+<img class="hero-bg" src="../assets/topo.svg" alt="" aria-hidden="true" width="1440" height="1060">
+<section class="blog-hero">
+  <div class="wrap">
+    <a class="back" href="./">&larr; All articles</a>
+    <div class="eyebrow">VMware scripting &middot; VMware Tools</div>
+    <h1>Is VMware Tools Up to Date? A Read-Only PowerCLI Status Report</h1>
+    <div class="post-meta"><span>By RMG Labs</span><span>December 7, 2026</span><span>5 min read</span></div>
+  </div>
+</section>
+
+<section class="post-body">
+  <div class="wrap">
+    <article class="post">
+      <p>VMware Tools is the small set of drivers and services that runs inside each virtual machine. It lets vSphere read a guest&rsquo;s IP address and operating system, shut a machine down cleanly, and take consistent snapshots. When it is missing, out of date or not running, those features quietly stop working, and you usually find out at the worst moment. A short read-only PowerCLI report shows the state of every VM in one pass.</p>
+
+      <h2>What the Status Values Mean</h2>
+      <p>vCenter keeps two separate facts for each VM. One is whether Tools is running right now. The other is how its installed version compares with what the host offers, which vSphere calls the version status. The <a href="https://developer.broadcom.com/xapis/vsphere-web-services-api/8.0/vim.vm.GuestInfo.ToolsVersionStatus.html">ToolsVersionStatus reference</a> lists every value. These are the ones you will meet most often:</p>
+      <ul>
+        <li><code>guestToolsCurrent</code>: the installed version is up to date.</li>
+        <li><code>guestToolsNeedUpgrade</code>: Tools is installed but older than the version available.</li>
+        <li><code>guestToolsNotInstalled</code>: nothing is installed in the guest.</li>
+        <li><code>guestToolsUnmanaged</code>: Tools is installed by other means. This is normal for Linux machines that use open-vm-tools from the operating system.</li>
+        <li><code>guestToolsSupportedOld</code>: older, but still supported, so worth planning rather than rushing.</li>
+      </ul>
+      <p>The running state is separate again: <code>guestToolsRunning</code> or <code>guestToolsNotRunning</code>. A VM can be perfectly current and still not running Tools, for example when the service has stopped inside the guest.</p>
+
+      <h2>What the Report Does</h2>
+      <ul>
+        <li>Reads every VM in a single request with <code>Get-View</code>, asking only for the few properties it needs.</li>
+        <li>Prints a count of VMs for each version status, so you see the overall picture first.</li>
+        <li>Lists the powered-on VMs that need attention: not current or unmanaged, or Tools not running.</li>
+        <li>Shows the hardware version beside each VM, since the two are often reviewed together.</li>
+        <li>Optionally saves the list to CSV.</li>
+      </ul>
+      <p>Asking for specific properties keeps the report quick on a large inventory, a trade-off covered in <a href="get-vm-vs-get-view.html">Get-VM or Get-View?</a>. Templates and VMs whose names begin with <code>vCLS</code> are skipped, because templates do not run and vSphere manages the vCLS machines itself. Powered-off VMs are left out of the attention list by default, since their Tools state is not meaningful until they start. Add <code>-IncludePoweredOff</code> to list them too.</p>
+
+      <h2>The Script</h2>
+      <p>You need the VMware PowerCLI module and a vCenter account that can view the inventory. PowerCLI prompts for your username and password when it connects, and nothing is stored. Save the script as <code>Get-VMToolsStatus.ps1</code> and give it your vCenter address. It only reads: it does not install, upgrade or restart anything.</p>
+      <pre><code>&lt;#
+.SYNOPSIS
+Reports the VMware Tools status of virtual machines.
+.DESCRIPTION
+Reads every virtual machine in one request, prints a count of VMs for
+each Tools version status, and lists the powered-on VMs where Tools is
+not current, not managed by vSphere, or not running. Templates and VMs
+whose names start with vCLS are skipped. Optionally exports the list to
+CSV. Read-only: nothing is installed, upgraded or restarted.
+.NOTES
+Author: James Dougherty (scripty)
+Version: 1.0
+Updated: 2026-12-07
+Category: VMware
+Requires: VMware PowerCLI
+Credentials: Prompts for your vCenter username and password when it runs
+Output: Text and tables on screen, optional CSV file
+.PARAMETER Server
+vCenter server name or address.
+.PARAMETER IncludePoweredOff
+Also list powered-off and suspended VMs.
+.PARAMETER CsvPath
+Optional path for a CSV copy of the list.
+.EXAMPLE
+.\Get-VMToolsStatus.ps1 -Server vcenter.example.local
+.EXAMPLE
+.\Get-VMToolsStatus.ps1 -Server vcenter.example.local -CsvPath .\tools.csv
+#&gt;
+param(
+    [Parameter(Mandatory)][string]$Server,
+    [switch]$IncludePoweredOff,
+    [string]$CsvPath
+)
+
+# No credentials are stored in this script: PowerCLI asks for them.
+Connect-VIServer -Server $Server -ErrorAction Stop | Out-Null
+
+try {
+    # One request, only the properties we need
+    $views = Get-View -ViewType VirtualMachine -Property `
+        Name, Config.Template, Config.Version, Runtime.PowerState, `
+        Guest.ToolsVersionStatus2, Guest.ToolsRunningStatus, `
+        Guest.ToolsVersion, Guest.GuestFullName
+
+    $rows = @(foreach ($v in $views) {
+        if ($v.Config -and $v.Config.Template) { continue }
+        if ($v.Name -like 'vCLS*') { continue }
+
+        [pscustomobject]@{
+            VM              = $v.Name
+            PowerState      = [string]$v.Runtime.PowerState
+            ToolsStatus     = [string]$v.Guest.ToolsVersionStatus2
+            ToolsRunning    = [string]$v.Guest.ToolsRunningStatus
+            ToolsVersion    = $v.Guest.ToolsVersion
+            HardwareVersion = if ($v.Config) { $v.Config.Version } else { '' }
+            GuestOS         = $v.Guest.GuestFullName
+        }
+    })
+
+    Write-Host "VMs checked: $($rows.Count)"
+    $rows | Group-Object ToolsStatus | Sort-Object Count -Descending |
+        Select-Object @{ n = 'ToolsStatus'; e = { if ($_.Name) { $_.Name } else { '(not reported)' } } }, Count |
+        Format-Table -AutoSize | Out-Host
+
+    $okStatus = 'guestToolsCurrent', 'guestToolsUnmanaged'
+    $attention = @($rows | Where-Object {
+        ($IncludePoweredOff -or $_.PowerState -eq 'poweredOn') -and
+        ($_.ToolsStatus -notin $okStatus -or
+         ($_.PowerState -eq 'poweredOn' -and $_.ToolsRunning -ne 'guestToolsRunning'))
+    } | Sort-Object VM)
+
+    Write-Host "VMs needing attention: $($attention.Count)"
+    if ($attention) {
+        $attention | Format-Table VM, PowerState, ToolsStatus, ToolsRunning, ToolsVersion, HardwareVersion -AutoSize -Wrap | Out-Host
+        if ($CsvPath) {
+            $attention | Export-Csv -Path $CsvPath -NoTypeInformation
+        }
+    }
+}
+finally {
+    Disconnect-VIServer -Server $Server -Confirm:$false
+}</code></pre>
+      <p class="form-note">Prefer clicking to typing? With a little work, or a little help from me, any script like this can have a nice-looking form as well. <a href="../index.html#contact">Get in touch</a>.</p>
+
+      <h2>Reading the Results</h2>
+      <p>Start with the summary. A short list of exceptions among many current VMs is a routine tidy-up. A large block of <code>guestToolsNeedUpgrade</code> means Tools has simply not been part of anyone&rsquo;s routine. In the attention table, <code>guestToolsNotInstalled</code> and <code>guestToolsNotRunning</code> deserve the first look, because they mean features such as graceful shutdown are probably unavailable for that VM. A powered-on VM with an empty status has usually just started, or its Tools is not reporting at all.</p>
+      <p>Treat <code>guestToolsUnmanaged</code> as informational. If your Linux machines use open-vm-tools, updates arrive through the operating system&rsquo;s own patching, not through vSphere.</p>
+
+      <h2>Acting on It Safely</h2>
+      <p>Upgrading Tools can need a restart inside the guest, depending on the version and operating system, so do it in a planned window and not on the spot. Try one low-risk VM first and check the result in the vSphere Client. Since the report lists a machine&rsquo;s operating system and hardware version, you can group similar machines and work through them in batches. Hardware version upgrades are a separate decision, so check the compatibility notes for your hosts before changing any.</p>
+
+      <h2>Make It Part of the Routine</h2>
+      <p>Run the report a few days before each maintenance window and fix the exceptions while there is time. It fits neatly beside the <a href="patch-window-precheck.html">patch window pre-check</a>, and the hardware column gives you a head start on the <a href="vm-inventory-report.html">VM inventory report</a>. Save each run&rsquo;s CSV and you will have a simple record of the numbers improving over time.</p>
+
+      <div class="post-cta">
+        <h3>Want help automating your IT routines?</h3>
+        <p>Tell me which tasks eat up your team's time. I will reply personally.</p>
+        <div class="cta"><a class="btn primary" href="../index.html#contact">Start a conversation</a></div>
+      </div>
+
+      <div class="author">
+        <h4>Author Bio</h4>
+        <p>RMG Labs builds custom apps and practical automation, helping small businesses and IT teams save time, reduce errors and get more done.</p>
+      </div>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div>&copy; <span id="yr">2026</span> RMGLabs &middot; <span class="tagline">Higher ideas. Brighter solutions.</span></div>
+  <div><a href="../projects/">Projects</a><a href="./">Blog</a><a href="../privacy.html">Privacy</a><a href="../support.html">Support</a></div>
+</div></footer>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();
+(function(){var b=document.querySelector(".menu-btn"),n=document.getElementById("site-nav");if(!b||!n)return;b.addEventListener("click",function(){var o=n.classList.toggle("open");b.setAttribute("aria-expanded",o?"true":"false");});n.addEventListener("click",function(e){if(e.target.tagName==="A"){n.classList.remove("open");b.setAttribute("aria-expanded","false");}});})();</script>
+</body>
+</html>
